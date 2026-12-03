@@ -14,6 +14,8 @@
 #include "treelanduserconfig.hpp"
 #include "workspaceanimationcontroller.h"
 
+#include <QRectF>
+
 Workspace::Workspace(SurfaceContainer *parent, TreelandUserConfig *config)
     : SurfaceContainer(parent)
     , m_config(config)
@@ -341,12 +343,37 @@ WorkspaceListModel *Workspace::models()
 void Workspace::updateSurfaceOwnsOutput(SurfaceWrapper *surface)
 {
     auto outputs = surface->outputs();
-    if (surface->ownsOutput() && outputs.contains(surface->ownsOutput()->output()))
-        return;
+    auto *server = WaylandServer::instance();
 
     Output *output = nullptr;
-    if (!outputs.isEmpty())
-        output = WaylandServer::instance()->getOutput(outputs.first());
+    if (!surface->positionAutomatic()) {
+        const QRectF windowGeometry = surface->geometry();
+        qreal bestArea = -1.0;
+        auto consider = [&](Output *candidate) {
+            if (!candidate || !candidate->isSource() || !candidate->output()
+                || !candidate->output()->isEnabled())
+                return;
+            const QRectF intersection = candidate->geometry() & windowGeometry;
+            const qreal area = intersection.isEmpty()
+                ? 0.0
+                : intersection.width() * intersection.height();
+            if (area > bestArea) {
+                bestArea = area;
+                output = candidate;
+            }
+        };
+        consider(surface->ownsOutput());
+        for (WOutput *woutput : outputs)
+            consider(server->getOutput(woutput));
+    }
+
+    if (!output && surface->ownsOutput()
+        && outputs.contains(surface->ownsOutput()->output())) {
+        return;
+    }
+
+    if (!output && !outputs.isEmpty())
+        output = server->getOutput(outputs.first());
     if (!output)
         output = rootContainer()->cursorOutput();
     if (!output)
