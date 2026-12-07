@@ -164,6 +164,8 @@ bool UserModel::addUser(UserPtr user)
         return false;
     }
 
+    connect(user.get(), &User::localeChanged, this, &UserModel::onUserLocaleChanged);
+
     beginResetModel();
     d->users.emplace_back(std::move(user));
     sortUsers();
@@ -217,6 +219,13 @@ void UserModel::clearUserLoginState()
     }
 
     Q_EMIT layoutChanged();
+}
+
+void UserModel::onUserLocaleChanged()
+{
+    const auto *user = qobject_cast<User *>(sender());
+    if (user && user->userName() == d->currentUserName)
+        Q_EMIT currentUserLocaleChanged();
 }
 
 QVariant UserModel::data(const QModelIndex &index, int role) const

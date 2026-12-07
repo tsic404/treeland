@@ -106,8 +106,13 @@ public:
             server->init(q, initialUid);
 
 #ifndef DISABLE_DDM
-            connect(userModelForTranslations(),
+            auto *userModel = userModelForTranslations();
+            connect(userModel,
                     &UserModel::currentUserNameChanged,
+                    this,
+                    &TreelandPrivate::updateCurrentUserTranslations);
+            connect(userModel,
+                    &UserModel::currentUserLocaleChanged,
                     this,
                     &TreelandPrivate::updateCurrentUserTranslations);
             updateCurrentUserTranslations();

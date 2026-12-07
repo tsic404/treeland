@@ -85,6 +85,7 @@ public:
 
 Q_SIGNALS:
     void currentUserNameChanged();
+    void currentUserLocaleChanged();
     void lastIndexChanged();
     void lastUserChanged();
     void countChanged();
@@ -93,6 +94,7 @@ Q_SIGNALS:
 private Q_SLOTS:
     void onUserAdded(quint64 uid);
     void onUserDeleted(quint64 uid);
+    void onUserLocaleChanged();
 
 private:
     bool addUser(UserPtr user);

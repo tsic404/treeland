@@ -60,9 +60,7 @@ User::User(AccountsUserPtr ptr)
         d->icon = icon;
     });
 
-    connect(d->inter.data(), &DAccountsUser::localeChanged, this, [this]([[maybe_unused]] const QByteArray &locale) {
-        d->locale = QLocale{ d->inter->locale() };
-    });
+    connect(d->inter.data(), &DAccountsUser::localeChanged, this, &User::updateLocale);
 
     d->updateUserData();
     const auto createdTime = d->inter->createdTime();
@@ -90,7 +88,20 @@ User::~User()
 
 void User::updateUserData()
 {
+    const auto previousLocale = d->locale;
     d->updateUserData();
+    if (d->locale != previousLocale)
+        Q_EMIT localeChanged();
+}
+
+void User::updateLocale()
+{
+    const auto locale = QLocale{ d->inter->locale() };
+    if (d->locale == locale)
+        return;
+
+    d->locale = locale;
+    Q_EMIT localeChanged();
 }
 
 bool User::noPasswdLogin() const noexcept

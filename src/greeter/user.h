@@ -46,9 +46,11 @@ public:
 
 Q_SIGNALS:
     void limitTimeChanged(const QString &time);
+    void localeChanged();
 
 private:
     void updateUserData();
+    void updateLocale();
 
     UserPrivate *d{ nullptr };
 };
