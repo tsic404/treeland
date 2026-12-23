@@ -103,6 +103,9 @@ Q_DECLARE_LOGGING_CATEGORY(lcTlShellXdg)
 // Hook scripts runner
 Q_DECLARE_LOGGING_CATEGORY(lcTlHooks)
 
+// EIS emulated input
+Q_DECLARE_LOGGING_CATEGORY(lcTlEis)
+
 // Debug remote source
 Q_DECLARE_LOGGING_CATEGORY(lcTlDebug)
 

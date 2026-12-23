@@ -42,6 +42,7 @@
 #include "modules/output-uuid/outputuuidmanagerinterfacev1.h"
 #include "modules/personalization/personalizationmanagerinterfacev1.h"
 #include "modules/appearance/appearanceinterfacev1.h"
+#include "modules/eis/eismanager.h"
 #include "modules/appearance/appearancemanagerinterfacev1.h"
 #include "modules/compositor-action/compositoractioninterfacev1.h"
 #include "modules/resource/treelandremotesource.h"
@@ -414,6 +415,11 @@ void WaylandServer::initializeSessionProtocols(Session *session)
 TreelandWallpaperNotifierInterfaceV1 *WaylandServer::wallpaperNotifier() const
 {
     return m_wallpaperNotifierInterfaceV1;
+}
+
+EisManager *WaylandServer::eisManager() const
+{
+    return m_eisManager;
 }
 
 OutputManager *WaylandServer::outputHardware() const
@@ -1482,6 +1488,8 @@ void WaylandServer::installRuntimeProtocols(WXdgOutputManager *xdgOutputManager)
 
     m_screensaverInterfaceV2 = server()->attach<ScreensaverInterfaceV2>();
     m_idleManager->setScreensaver(m_screensaverInterfaceV2);
+    m_eisManager = server()->attach<EisManager>();
+    connect(m_outputManager, &OutputManager::outputsChanged, m_eisManager, &EisManager::updateScreens);
 
     auto *outputPowerManager = wlr_output_power_manager_v1_create(server()->handle());
     m_outputManager->setOutputPowerManager(outputPowerManager);

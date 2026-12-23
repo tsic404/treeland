@@ -782,6 +782,7 @@ void WSeatPrivate::detachInputDevice(WInputDevice *device)
     }
 
     if (device->type() == WInputDevice::Type::Keyboard) {
+        const bool wasActiveKeyboard = device != groupkeyboardDevice && q_func()->keyboard() == device;
         // Detach this device's listeners before the native keyboard is
         // finished, otherwise wlr_keyboard_finish() asserts the listener
         // list is empty.
@@ -791,6 +792,12 @@ void WSeatPrivate::detachInputDevice(WInputDevice *device)
             auto keyboard = wlr_keyboard_from_input_device(device->handle());
             wlr_keyboard_group_remove_keyboard(group, keyboard);
         }
+        // A virtual keyboard (for example an EIS keyboard) becomes the seat
+        // keyboard when attached. Restore the group keyboard before the
+        // wrapper and its native keyboard are destroyed, otherwise the seat
+        // would keep a dangling keyboard pointer.
+        if (wasActiveKeyboard && groupkeyboardDevice)
+            q_func()->setKeyboard(groupkeyboardDevice);
     }
     [[maybe_unused]] bool ok = QWlrootsIntegration::instance()->removeInputDevice(device);
     Q_ASSERT(ok);

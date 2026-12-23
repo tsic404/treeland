@@ -107,6 +107,7 @@ class DDEShellManagerInterfaceV2;
 class DDMInterfaceV1;
 class ForeignToplevelManagerInterfaceV3;
 class FpsDisplayManager;
+class EisManager;
 class GraphicsPlatform;
 class GreeterProxy;
 class ILockScreen;
@@ -228,6 +229,7 @@ public:
     QMap<QString, TreelandWallpaperInterfaceV1::WallpaperType> wallpaperLibrary(wlr_output *excluded) const;
     LockScreenManager *lockScreenManager() const { return m_lockScreenManager; }
     OutputManager *outputHardware() const;
+    EisManager *eisManager() const;
     CompositorInputFilter *createInputFilter(InputContext *context, GestureManager *gestures,
                                              ShortcutController *controller, QObject *parent);
     void configureInputFilter(CompositorInputFilter *filter, ShortcutManagerV3 *shortcuts = nullptr) const;
@@ -471,6 +473,7 @@ private:
 
     // Seat and desktop protocol adapters
     WSeat *m_primarySeat = nullptr;
+    EisManager *m_eisManager = nullptr;
     ShellHandler *m_shellHandler = nullptr;
     WPointerConstraintsV1 *m_pointerConstraintsV1 = nullptr;
     PointerConstraintsManager *m_pointerConstraintsManager = nullptr;

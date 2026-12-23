@@ -99,6 +99,9 @@ Q_LOGGING_CATEGORY(lcTlShellXdg, "treeland.shell.xdg", QtInfoMsg)
 // Hook scripts runner
 Q_LOGGING_CATEGORY(lcTlHooks, "treeland.hooks")
 
+// EIS emulated input
+Q_LOGGING_CATEGORY(lcTlEis, "treeland.input.eis")
+
 // Debug remote source
 Q_LOGGING_CATEGORY(lcTlDebug, "treeland.debug")
 
