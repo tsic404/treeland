@@ -64,4 +64,16 @@ FocusScope {
             root.switchUser()
         }
     }
+
+    // Covers the login UI while logind prepares the system for sleep: the
+    // login view is the topmost lock screen layer, and the kernel keeps the
+    // last frame across hibernation, so without this the lock screen would be
+    // shown again when the display is re-enabled to write the image. See the
+    // matching cover in Greeter.qml for outputs without the global login view.
+    Rectangle {
+        anchors.fill: parent
+        z: 1
+        color: "black"
+        visible: GreeterProxy.preparingForSleep
+    }
 }

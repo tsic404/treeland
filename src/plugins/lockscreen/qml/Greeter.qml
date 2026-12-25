@@ -215,4 +215,15 @@ FocusScope {
                 root.shutdownMenuActive = false
         }
     }
+
+    // logind is preparing the system for sleep. The kernel keeps the last
+    // presented frame through hibernation and re-enables the display while the
+    // image is written, so a painted lock screen lights the panel up again
+    // before the final power-off. Black out the output as soon as sleep starts
+    // and keep it black until PrepareForSleep(false) on resume.
+    Rectangle {
+        anchors.fill: parent
+        color: "black"
+        visible: GreeterProxy.preparingForSleep
+    }
 }
